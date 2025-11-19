@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Client - Support</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        #chat-section {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .chat-info h3 {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .chat-info p {
+            font-size: 0.8rem;
+            color: var(--secondary);
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8fafc;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.client {
+            align-items: flex-end;
+        }
+
+        .message.admin {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.client .message-bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.admin .message-bubble {
+            background: white;
+            color: var(--dark);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .message-reply {
+            background: rgba(0,0,0,0.05);
+            border-left: 3px solid var(--primary);
+            padding: 8px 10px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 2px 5px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(0,0,0,0.05);
+            color: var(--dark);
+        }
+
+        .reaction {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 2px 5px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .input-container {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        .reply-indicator {
+            background: #f1f5f9;
+            padding: 10px 15px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cancel-reply {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+        }
+
+        .emoji-picker {
+            position: absolute;
+            bottom: 70px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .emoji-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .emoji-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .typing-indicator {
+            padding: 5px 15px;
+            font-style: italic;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .status-online {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .notification-badge {
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: #f1f5f9;
+        }
+
+        .connected {
+            color: var(--success);
+        }
+
+        .disconnected {
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-headset"></i> Support Client ASA EN LIGNE MADA</h1>
+            <p>Nous sommes là pour vous aider</p>
+            <button class="logout-btn hidden" id="logoutBtn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- Section d'authentification -->
+            <div id="auth-section">
+                <div class="form-group">
+                    <label for="clientName">Votre nom complet</label>
+                    <input type="text" id="clientName" class="form-control" placeholder="Entrez votre nom">
+                </div>
+                <div class="form-group">
+                    <label for="clientPhone">Numéro de téléphone</label>
+                    <input type="text" id="clientPhone" class="form-control" placeholder="Votre numéro">
+                </div>
+                <button class="btn" onclick="registerClient()">
+                    <i class="fas fa-comments"></i> Démarrer la conversation
+                </button>
+            </div>
+
+            <!-- Section de chat -->
+            <div id="chat-section" class="hidden">
+                <div class="chat-header">
+                    <div class="admin-avatar">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="chat-info">
+                        <h3>Support Technique</h3>
+                        <p><span class="status-online"></span>En ligne</p>
+                    </div>
+                </div>
+
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Messages will appear here -->
+                </div>
+
+                <div id="replyIndicator" class="reply-indicator hidden">
+                    <div>
+                        <strong>Réponse à:</strong> 
+                        <span id="replyText"></span>
+                    </div>
+                    <button class="cancel-reply" onclick="cancelReply()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="input-container">
+                    <input type="text" id="messageInput" class="message-input" placeholder="Tapez votre message..." onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+
+                <div class="connection-status connected" id="connectionStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>Connecté</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAojUYQbmQAjBDorbbETL1qafbgNXLhZas",
+            authDomain: "asaenlignemada-f60e2.firebaseapp.com",
+            databaseURL: "https://asaenlignemada-f60e2-default-rtdb.firebaseio.com",
+            projectId: "asaenlignemada-f60e2",
+            storageBucket: "asaenlignemada-f60e2.firebasestorage.app",
+            messagingSenderId: "131057366775",
+            appId: "1:131057366775:web:ef9a29cb99a7d93935c5f2",
+            measurementId: "G-MJCDHZVY22"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let currentClientId = null;
+        let currentClientName = null;
+        let replyingTo = null;
+        let messagesListener = null;
+        let unreadCount = 0;
+
+        // Vérifier si le client est déjà enregistré
+        function checkExistingClient() {
+            const savedClientId = localStorage.getItem('clientId');
+            const savedClientName = localStorage.getItem('clientName');
+            
+            if (savedClientId && savedClientName) {
+                currentClientId = savedClientId;
+                currentClientName = savedClientName;
+                showChatInterface();
+            }
+        }
+
+        function registerClient() {
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            
+            if(name && phone) {
+                currentClientId = phone.replace(/\D/g, '');
+                currentClientName = name;
+                
+                const clientRef = database.ref('clients/' + currentClientId);
+                
+                clientRef.set({
+                    name: name,
+                    phone: phone,
+                    lastActive: Date.now(),
+                    isOnline: true,
+                    hasUnreadMessages: false
+                }).then(() => {
+                    // Sauvegarder dans le localStorage
+                    localStorage.setItem('clientId', currentClientId);
+                    localStorage.setItem('clientName', currentClientName);
+                    
+                    showChatInterface();
+                }).catch(error => {
+                    console.error("Erreur d'enregistrement:", error);
+                    alert("Erreur lors de l'inscription. Veuillez réessayer.");
+                });
+            } else {
+                alert("Veuillez remplir tous les champs.");
+            }
+        }
+
+        function showChatInterface() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('chat-section').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            
+            loadMessages();
+            setupConnectionMonitoring();
+        }
+
+        function loadMessages() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            messagesContainer.innerHTML = '';
+            
+            // Détacher l'ancien listener s'il existe
+            if (messagesListener) {
+                messagesListener();
+            }
+            
+            const messagesRef = database.ref('conversations/' + currentClientId + '/messages');
+            
+            messagesListener = messagesRef.on('child_added', (snapshot) => {
+                const message = snapshot.val();
+                // Vérifier si le message n'existe pas déjà
+                if (!document.getElementById(`msg-${snapshot.key}`)) {
+                    displayMessage(message, snapshot.key);
+                    
+                    // Marquer les messages admin comme lus
+                    if (message.sender === 'admin' && !message.readByClient) {
+                        markMessageAsRead(snapshot.key);
+                    }
+                }
+            });
+        }
+
+        function markMessageAsRead(messageId) {
+            database.ref(`conversations/${currentClientId}/messages/${messageId}/readByClient`).set(true);
+        }
+
+        function displayMessage(message, messageId) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${message.sender}`;
+            messageElement.id = `msg-${messageId}`;
+            
+            const time = new Date(message.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            let messageHTML = '';
+            
+            // Ajouter la réponse s'il y en a une
+            if (message.replyTo) {
+                messageHTML += `<div class="message-reply">${message.replyTo}</div>`;
+            }
+            
+            messageHTML += `
+                <div class="message-bubble">${message.text}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            // Ajouter les réactions s'il y en a
+            if (message.reactions && Object.keys(message.reactions).length > 0) {
+                messageHTML += `<div class="reaction">`;
+                for (const [emoji, count] of Object.entries(message.reactions)) {
+                    messageHTML += `<span class="emoji-reaction">${emoji} ${count}</span> `;
+                }
+                messageHTML += `</div>`;
+            }
+            
+            // Ajouter les actions (répondre et réagir) pour les messages admin
+            if (message.sender === 'admin') {
+                messageHTML += `
+                    <div class="message-actions">
+                        <button class="action-btn" onclick="setReply('${message.text.replace(/'/g, "\\'")}')">
+                            <i class="fas fa-reply"></i> Répondre
+                        </button>
+                        <button class="action-btn" onclick="showEmojiPicker('${messageId}')">
+                            <i class="fas fa-smile"></i> Réagir
+                        </button>
+                    </div>
+                `;
+            }
+            
+            messageElement.innerHTML = messageHTML;
+            messagesContainer.appendChild(messageElement);
+            
+            // Scroll vers le bas
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function setReply(text) {
+            replyingTo = text;
+            document.getElementById('replyIndicator').classList.remove('hidden');
+            document.getElementById('replyText').textContent = text.length > 50 ? text.substring(0, 50) + '...' : text;
+            document.getElementById('messageInput').focus();
+        }
+
+        function cancelReply() {
+            replyingTo = null;
+            document.getElementById('replyIndicator').classList.add('hidden');
+        }
+
+        function showEmojiPicker(messageId) {
+            // Cacher tout autre picker ouvert
+            const existingPicker = document.querySelector('.emoji-picker');
+            if (existingPicker) {
+                existingPicker.remove();
+            }
+            
+            const emojis = ['😀', '😍', '😂', '😮', '😢', '👏', '👍', '❤️', '🔥', '🎉', '🙏', '💯'];
+            const picker = document.createElement('div');
+            picker.className = 'emoji-picker';
+            
+            emojis.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = 'emoji-btn';
+                btn.textContent = emoji;
+                btn.onclick = () => addReaction(messageId, emoji);
+                picker.appendChild(btn);
+            });
+            
+            document.body.appendChild(picker);
+            
+            // Positionner le picker
+            const messageElement = document.getElementById(`msg-${messageId}`);
+            const rect = messageElement.getBoundingClientRect();
+            picker.style.left = `${rect.left}px`;
+            picker.style.bottom = `${window.innerHeight - rect.top + 10}px`;
+            
+            // Fermer le picker en cliquant ailleurs
+            setTimeout(() => {
+                document.addEventListener('click', function closePicker(e) {
+                    if (!picker.contains(e.target) && e.target.className !== 'action-btn') {
+                        picker.remove();
+                        document.removeEventListener('click', closePicker);
+                    }
+                });
+            }, 100);
+        }
+
+        function addReaction(messageId, emoji) {
+            const reactionRef = database.ref(`conversations/${currentClientId}/messages/${messageId}/reactions/${emoji}`);
+            
+            reactionRef.transaction(currentCount => {
+                return (currentCount || 0) + 1;
+            });
+            
+            // Fermer le picker
+            document.querySelector('.emoji-picker').remove();
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if(message && currentClientId) {
+                const messageData = {
+                    sender: 'client',
+                    text: message,
+                    timestamp: Date.now(),
+                    readByAdmin: false
+                };
+                
+                // Ajouter la référence de réponse si applicable
+                if (replyingTo) {
+                    messageData.replyTo = replyingTo;
+                }
+                
+                const messageRef = database.ref('conversations/' + currentClientId + '/messages').push();
+                messageRef.set(messageData);
+                
+                // Mettre à jour le statut de dernière activité et marquer qu'il y a un nouveau message
+                database.ref('clients/' + currentClientId).update({
+                    lastActive: Date.now(),
+                    hasUnreadMessages: true,
+                    lastMessageTime: Date.now()
+                });
+                
+                messageInput.value = '';
+                cancelReply();
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function setupConnectionMonitoring() {
+            // Mettre à jour le statut en ligne
+            const clientRef = database.ref('clients/' + currentClientId);
+            
+            clientRef.update({
+                isOnline: true,
+                lastActive: Date.now()
+            });
+            
+            // Surveiller la connexion
+            const connectedRef = database.ref(".info/connected");
+            connectedRef.on("value", function(snap) {
+                const statusElement = document.getElementById('connectionStatus');
+                if (snap.val() === true) {
+                    statusElement.className = 'connection-status connected';
+                    statusElement.innerHTML = '<i class="fas fa-circle"></i><span>Connecté</span>';
+                    
+                    // Remettre le statut en ligne quand on se reconnecte
+                    clientRef.update({
+                        isOnline: true
+                    });
+                } else {
+                    statusElement.className = 'connection-status disconnected';
+                    statusElement.innerHTML = '<i class="fas fa-circle"></i><span>Déconnecté - Reconnexion...</span>';
+                }
+            });
+            
+            // Mettre à jour le statut hors ligne lors de la fermeture
+            window.addEventListener('beforeunload', () => {
+                if (currentClientId) {
+                    clientRef.update({
+                        isOnline: false
+                    });
+                }
+            });
+        }
+
+        function logout() {
+            if (currentClientId) {
+                database.ref('clients/' + currentClientId).update({
+                    isOnline: false
+                });
+                
+                // Détacher le listener
+                if (messagesListener) {
+                    const messagesRef = database.ref('conversations/' + currentClientId + '/messages');
+                    messagesRef.off('child_added', messagesListener);
+                }
+            }
+            
+            // Effacer le localStorage
+            localStorage.removeItem('clientId');
+            localStorage.removeItem('clientName');
+            
+            // Réinitialiser les variables
+            currentClientId = null;
+            currentClientName = null;
+            replyingTo = null;
+            
+            // Revenir à l'interface d'authentification
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('chat-section').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('messagesContainer').innerHTML = '';
+            document.getElementById('replyIndicator').classList.add('hidden');
+            
+            // Réinitialiser les champs
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+        }
+
+        // Vérifier au chargement si le client est déjà connecté
+        window.onload = checkExistingClient;
+    </script>
+</body>
+</html>
